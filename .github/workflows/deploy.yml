@@ -29,8 +29,15 @@ jobs:
       - run: npm run format:check
       - run: npm run test:ci
       - run: npm run build:pages
-      # GitHub Pages serves 404.html for unknown paths, so deep links open the Angular app.
-      - run: cp dist/biblioteczka/browser/index.html dist/biblioteczka/browser/404.html
+      # Main routes get their own index.html (HTTP 200); any other path, e.g. a book
+      # details page, falls back to 404.html, which also boots the Angular app.
+      - name: Prepare SPA entry points
+        working-directory: dist/biblioteczka/browser
+        run: |
+          for route in katalog polka wypozyczenia o-projekcie; do
+            mkdir -p "$route" && cp index.html "$route/index.html"
+          done
+          cp index.html 404.html
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist/biblioteczka/browser

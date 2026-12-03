@@ -194,9 +194,10 @@ guard, 404, wyszukiwanie z parametru URL).
 
 ## Publikacja
 
-Workflow `.github/workflows/deploy.yml` przy każdym pushu na `main` uruchamia lint, testy i build,
-a potem publikuje aplikację na GitHub Pages (`--base-href /biblioteczka/`, `404.html` dla
-odświeżania podstron).
+Workflow `.github/workflows/deploy.yml` przy każdym pushu na `main` uruchamia lint, formatowanie,
+testy i build, a potem publikuje aplikację na GitHub Pages (`--base-href /biblioteczka/`). Główne
+trasy dostają własne kopie `index.html`, a pozostałe adresy (np. szczegóły książki) obsługuje
+`404.html`, więc odświeżenie dowolnej podstrony otwiera aplikację.
 
 ## Źródła danych
 
