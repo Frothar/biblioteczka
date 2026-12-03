@@ -1,0 +1,88 @@
+<a class="visually-hidden-focusable skip-link" href="#main-content">Przejdź do treści</a>
+
+<header class="app-header sticky-top">
+  <nav class="navbar navbar-expand-md container" aria-label="Główna nawigacja">
+    <a class="navbar-brand app-brand" routerLink="/katalog">
+      <span class="app-brand-mark" aria-hidden="true">📚</span> Biblioteczka
+    </a>
+    <button
+      type="button"
+      class="navbar-toggler"
+      aria-controls="main-menu"
+      [attr.aria-expanded]="menuOpen()"
+      [attr.aria-label]="menuOpen() ? 'Zamknij menu' : 'Otwórz menu'"
+      (click)="toggleMenu()"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div id="main-menu" class="collapse navbar-collapse" [class.show]="menuOpen()">
+      <ul class="navbar-nav ms-auto gap-md-1">
+        <li class="nav-item">
+          <a
+            class="nav-link"
+            routerLink="/katalog"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            >Katalog</a
+          >
+        </li>
+        <li class="nav-item">
+          <a
+            class="nav-link"
+            routerLink="/polka"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+          >
+            Moja półka
+            @if (shelf.count()) {
+              <span class="badge rounded-pill nav-badge">{{ shelf.count() }}</span>
+            }
+          </a>
+        </li>
+        <li class="nav-item">
+          <a
+            class="nav-link"
+            routerLink="/wypozyczenia"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+          >
+            Wypożyczenia
+            @if (loans.overdueCount()) {
+              <span
+                class="badge rounded-pill text-bg-danger"
+                [attr.aria-label]="'po terminie: ' + loans.overdueCount()"
+                >{{ loans.overdueCount() }}</span
+              >
+            } @else if (loans.active().length) {
+              <span class="badge rounded-pill nav-badge">{{ loans.active().length }}</span>
+            }
+          </a>
+        </li>
+        <li class="nav-item">
+          <a
+            class="nav-link"
+            routerLink="/o-projekcie"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            >O projekcie</a
+          >
+        </li>
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<main id="main-content" tabindex="-1">
+  <router-outlet />
+</main>
+
+<footer class="app-footer">
+  <div class="container d-flex flex-wrap justify-content-between gap-2">
+    <span>Biblioteczka · projekt zaliczeniowy „Języki programowania JavaScript”</span>
+    <span>
+      Dane katalogowe:
+      <a href="https://openlibrary.org/" target="_blank" rel="noopener noreferrer">Open Library</a>
+    </span>
+  </div>
+</footer>

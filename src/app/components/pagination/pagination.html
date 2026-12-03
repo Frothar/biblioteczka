@@ -1,0 +1,23 @@
+@if (totalPages() > 1) {
+  <nav class="d-flex align-items-center justify-content-center gap-3" aria-label="Strony wyników">
+    <button
+      type="button"
+      class="btn btn-outline-primary"
+      [disabled]="!hasPrevious()"
+      (click)="go(page() - 1)"
+    >
+      ← Poprzednia
+    </button>
+    <span class="text-secondary small" aria-live="polite">
+      Strona {{ page() }} z {{ totalPages() }}
+    </span>
+    <button
+      type="button"
+      class="btn btn-outline-primary"
+      [disabled]="!hasNext()"
+      (click)="go(page() + 1)"
+    >
+      Następna →
+    </button>
+  </nav>
+}

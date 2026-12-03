@@ -1,0 +1,131 @@
+@import 'bootstrap/dist/css/bootstrap.min.css';
+
+/* Design tokens; Bootstrap variables are re-pointed to the app palette. */
+:root {
+  --app-ink: #1d2b36;
+  --app-muted: #5f6b76;
+  --app-paper: #f6f3ec;
+  --app-border: #e3dccd;
+  --app-primary: #1f5f5b;
+  --app-primary-dark: #174845;
+  --app-accent: #c47a1e;
+  --app-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+
+  --bs-body-bg: var(--app-paper);
+  --bs-body-color: var(--app-ink);
+  --bs-secondary-color: var(--app-muted);
+  --bs-border-color: var(--app-border);
+  --bs-link-color: var(--app-primary);
+  --bs-link-color-rgb: 31, 95, 91;
+  --bs-link-hover-color: var(--app-primary-dark);
+  --bs-link-hover-color-rgb: 23, 72, 69;
+  --bs-focus-ring-color: rgb(31 95 91 / 25%);
+}
+
+h1,
+h2,
+h3,
+.display-6 {
+  font-family: var(--app-serif);
+  font-weight: 600;
+}
+
+.text-secondary {
+  color: var(--app-muted) !important;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--app-primary);
+  --bs-btn-border-color: var(--app-primary);
+  --bs-btn-hover-bg: var(--app-primary-dark);
+  --bs-btn-hover-border-color: var(--app-primary-dark);
+  --bs-btn-active-bg: var(--app-primary-dark);
+  --bs-btn-active-border-color: var(--app-primary-dark);
+  --bs-btn-disabled-bg: var(--app-primary);
+  --bs-btn-disabled-border-color: var(--app-primary);
+  --bs-btn-focus-shadow-rgb: 31, 95, 91;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--app-primary);
+  --bs-btn-border-color: var(--app-primary);
+  --bs-btn-hover-bg: var(--app-primary);
+  --bs-btn-hover-border-color: var(--app-primary);
+  --bs-btn-active-bg: var(--app-primary-dark);
+  --bs-btn-active-border-color: var(--app-primary-dark);
+  --bs-btn-disabled-color: var(--app-primary);
+  --bs-btn-disabled-border-color: var(--app-primary);
+  --bs-btn-focus-shadow-rgb: 31, 95, 91;
+}
+
+.form-control,
+.form-select {
+  background-color: #fff;
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: #6a9f9b;
+  box-shadow: 0 0 0 0.25rem rgb(31 95 91 / 20%);
+}
+
+.form-check-input:checked {
+  border-color: var(--app-primary);
+  background-color: var(--app-primary);
+}
+
+.app-card {
+  border: 1px solid var(--app-border);
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+/* Reading status colours, shared by badges and selects. */
+.status-badge {
+  font-weight: 500;
+}
+
+.status-want-to-read,
+.status-select-want-to-read {
+  background-color: #efe9dc;
+  color: #5c4d2e;
+}
+
+.status-reading,
+.status-select-reading {
+  background-color: #fbecd6;
+  color: #7a4a12;
+}
+
+.status-read,
+.status-select-read {
+  background-color: #e1f1e6;
+  color: #1f5e37;
+}
+
+/* Loading placeholders. */
+.skeleton {
+  background: linear-gradient(90deg, #ece6d9 25%, #f5f1e8 50%, #ece6d9 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

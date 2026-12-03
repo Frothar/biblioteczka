@@ -1,0 +1,14 @@
+<div class="rating" role="group" [attr.aria-label]="label()">
+  @for (star of stars; track star) {
+    <button
+      type="button"
+      class="rating-star"
+      [class.is-filled]="(rating() ?? 0) >= star"
+      [attr.aria-pressed]="rating() === star"
+      [attr.aria-label]="'Oceń na ' + star + ' z 5'"
+      (click)="choose(star)"
+    >
+      ★
+    </button>
+  }
+</div>

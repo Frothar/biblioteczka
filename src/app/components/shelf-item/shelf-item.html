@@ -1,0 +1,76 @@
+<article class="shelf-item app-card">
+  <a
+    class="shelf-item-cover"
+    [routerLink]="['/katalog', entry().key]"
+    tabindex="-1"
+    aria-hidden="true"
+  >
+    <app-book-cover [coverId]="entry().coverId" [title]="entry().title" size="S" />
+  </a>
+  <div class="shelf-item-head">
+    <h2 class="shelf-item-title">
+      <a [routerLink]="['/katalog', entry().key]">{{ entry().title }}</a>
+    </h2>
+    <p class="shelf-item-meta">
+      {{ authors() }}
+      @if (entry().firstPublishYear; as year) {
+        · {{ year }}
+      }
+    </p>
+  </div>
+
+  <div class="shelf-item-body">
+    <div class="shelf-item-controls">
+      <label class="visually-hidden" [for]="'status-' + entry().key">Status czytania</label>
+      <select
+        class="form-select form-select-sm shelf-item-status"
+        [class]="'status-select-' + entry().status"
+        [id]="'status-' + entry().key"
+        [value]="entry().status"
+        (change)="onStatusChange($event)"
+      >
+        @for (status of statuses; track status) {
+          <option [value]="status" [selected]="status === entry().status">
+            {{ labels[status] }}
+          </option>
+        }
+      </select>
+      <app-rating-stars
+        [rating]="entry().rating"
+        [label]="'Ocena książki ' + entry().title"
+        (ratingChange)="ratingChange.emit($event)"
+      />
+    </div>
+
+    @if (entry().notes) {
+      <p class="shelf-item-notes">„{{ entry().notes }}”</p>
+    }
+    @if (loanText(); as text) {
+      <p class="shelf-item-loan" [class.is-overdue]="loanOverdue()">{{ text }}</p>
+    }
+
+    <div class="shelf-item-actions">
+      @if (confirmingRemoval()) {
+        <span class="small me-auto">Usunąć z półki?</span>
+        <button type="button" class="btn btn-sm btn-danger" (click)="removeConfirmed.emit()">
+          Usuń
+        </button>
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-secondary"
+          (click)="removeCancelled.emit()"
+        >
+          Anuluj
+        </button>
+      } @else {
+        <button
+          type="button"
+          class="btn btn-sm btn-link text-danger px-0 ms-auto"
+          (click)="removeRequested.emit()"
+        >
+          Usuń z półki
+        </button>
+      }
+    </div>
+  </div>
+</article>

@@ -1,0 +1,83 @@
+<section class="container py-4" aria-labelledby="catalog-title">
+  <header class="catalog-hero">
+    <h1 id="catalog-title" class="display-6 mb-2">Katalog książek</h1>
+    <p class="text-secondary mb-3">
+      Przeszukaj ponad 20 milionów pozycji z Open Library i odkładaj je na swoją półkę.
+    </p>
+
+    <form class="catalog-search" role="search" (ngSubmit)="submit()">
+      <label class="visually-hidden" for="catalog-query">Tytuł lub autor</label>
+      <input
+        id="catalog-query"
+        class="form-control form-control-lg"
+        type="search"
+        placeholder="Tytuł lub autor, np. Wiedźmin"
+        autocomplete="off"
+        [formControl]="queryControl"
+      />
+      <button type="submit" class="btn btn-primary btn-lg">Szukaj</button>
+    </form>
+  </header>
+
+  @let current = state();
+  @if (current.status === 'idle') {
+    <div class="catalog-empty app-card">
+      <p class="mb-2">
+        Wpisz co najmniej {{ minQueryLength }} znaki albo zacznij od jednej z propozycji:
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        @for (suggestion of suggestions; track suggestion) {
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-primary rounded-pill"
+            (click)="useSuggestion(suggestion)"
+          >
+            {{ suggestion }}
+          </button>
+        }
+      </div>
+      <p class="small text-secondary mt-3 mb-0">
+        Twoje książki są na <a routerLink="/polka">półce</a>; ta działa także bez internetu.
+      </p>
+    </div>
+  } @else if (current.status === 'loading') {
+    <p class="visually-hidden" role="status">Wyszukiwanie książek…</p>
+    <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3" aria-hidden="true">
+      @for (item of skeletons; track item) {
+        <div class="col">
+          <div class="app-card p-3 h-100">
+            <div class="skeleton skeleton-cover mb-3"></div>
+            <div class="skeleton skeleton-line mb-2"></div>
+            <div class="skeleton skeleton-line w-50"></div>
+          </div>
+        </div>
+      }
+    </div>
+  } @else if (current.status === 'error') {
+    <app-load-error [message]="current.message" (retry)="retry()" />
+  } @else {
+    <p class="text-secondary" role="status">
+      @if (current.data.total) {
+        Znaleziono {{ current.data.total }} wyników dla „{{ current.data.query }}”.
+      } @else {
+        Brak wyników dla „{{ current.data.query }}”. Sprawdź pisownię lub wpisz inne słowa.
+      }
+    </p>
+    <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3 mb-4">
+      @for (book of current.data.books; track book.key) {
+        <div class="col">
+          <app-book-card
+            [book]="book"
+            [shelfStatus]="statusOf(book)"
+            (addRequested)="addToShelf($event)"
+          />
+        </div>
+      }
+    </div>
+    <app-pagination
+      [page]="current.data.page"
+      [totalPages]="pages()"
+      (pageChange)="changePage($event)"
+    />
+  }
+</section>

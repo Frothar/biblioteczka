@@ -1,0 +1,49 @@
+.book-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.book-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgb(29 43 54 / 10%);
+}
+
+.book-card-cover {
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+.book-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.book-card-title {
+  display: -webkit-box;
+  margin-bottom: 0.25rem;
+  overflow: hidden;
+  font-size: 1rem;
+  line-height: 1.3;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.book-card-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.book-card-title a:hover {
+  text-decoration: underline;
+}
+
+.book-card-meta {
+  margin-bottom: 0.125rem;
+  color: var(--app-muted);
+  font-size: 0.875rem;
+}

@@ -1,0 +1,204 @@
+<section class="container py-4" aria-labelledby="loans-title">
+  <header class="mb-4">
+    <h1 id="loans-title" class="display-6 mb-1">Wypożyczenia</h1>
+    <p class="text-secondary mb-0">Zapisuj, komu pożyczasz książki, i pilnuj terminów zwrotu.</p>
+  </header>
+
+  <div class="loans-layout">
+    <div class="loans-side">
+      <form class="app-card p-3 p-md-4" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <h2 class="h5 mb-3">Nowe wypożyczenie</h2>
+
+        @if (!shelf.count()) {
+          <p class="small">
+            Najpierw dodaj książki na <a routerLink="/polka">półkę</a>; tylko je możesz pożyczyć.
+          </p>
+        }
+
+        <div class="mb-3">
+          <label class="form-label" for="loan-book">Książka z półki</label>
+          <select
+            id="loan-book"
+            class="form-select"
+            formControlName="bookKey"
+            [class.is-invalid]="showError(form.controls.bookKey)"
+            aria-describedby="loan-book-error"
+          >
+            <option value="" disabled>Wybierz książkę…</option>
+            @for (book of availableBooks(); track book.key) {
+              <option [value]="book.key">{{ book.title }}</option>
+            }
+          </select>
+          <div id="loan-book-error" class="invalid-feedback">Wybierz książkę.</div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="loan-borrower">Komu</label>
+          <input
+            id="loan-borrower"
+            class="form-control"
+            type="text"
+            formControlName="borrower"
+            placeholder="Imię i nazwisko"
+            autocomplete="off"
+            [class.is-invalid]="showError(form.controls.borrower)"
+            aria-describedby="loan-borrower-error"
+          />
+          <div id="loan-borrower-error" class="invalid-feedback">Podaj od 2 do 80 znaków.</div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="loan-due">Termin zwrotu</label>
+          <input
+            id="loan-due"
+            class="form-control"
+            type="date"
+            formControlName="dueDate"
+            [min]="minDate"
+            [class.is-invalid]="showError(form.controls.dueDate)"
+            aria-describedby="loan-due-error"
+          />
+          <div id="loan-due-error" class="invalid-feedback">
+            Podaj dzisiejszą lub przyszłą datę.
+          </div>
+        </div>
+
+        @if (formError(); as message) {
+          <p class="alert alert-danger py-2" role="alert">{{ message }}</p>
+        }
+        @if (formSuccess(); as message) {
+          <p class="alert alert-success py-2" role="status">{{ message }}</p>
+        }
+
+        <button type="submit" class="btn btn-primary w-100" [disabled]="submitting()">
+          {{ submitting() ? 'Zapisywanie…' : 'Zapisz wypożyczenie' }}
+        </button>
+      </form>
+
+      <div class="app-card p-3 mt-3 small">
+        <p class="mb-2">
+          <strong>API wypożyczeń jest zamockowane</strong> po stronie przeglądarki (interceptor
+          HTTP). Odpowiada jak serwer REST: <code>GET</code>, <code>POST</code>, <code>PATCH</code>,
+          <code>DELETE</code> na <code>/api/loans</code>.
+        </p>
+        <div class="form-check form-switch mb-0">
+          <input
+            id="mock-outage"
+            class="form-check-input"
+            type="checkbox"
+            role="switch"
+            [checked]="mockApi.outage()"
+            (change)="toggleOutage($event)"
+          />
+          <label class="form-check-label" for="mock-outage">
+            Symuluj awarię serwera (HTTP 503)
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="loans-main">
+      @if (actionError(); as message) {
+        <div class="alert alert-danger d-flex align-items-start gap-2" role="alert">
+          <span class="flex-grow-1">{{ message }}</span>
+          <button
+            type="button"
+            class="btn-close"
+            aria-label="Zamknij komunikat"
+            (click)="actionError.set(null)"
+          ></button>
+        </div>
+      }
+
+      @if (store.error(); as message) {
+        <div class="alert alert-danger d-flex flex-wrap align-items-center gap-3" role="alert">
+          <span class="flex-grow-1">{{ message }}</span>
+          <button type="button" class="btn btn-outline-danger btn-sm" (click)="store.load()">
+            Spróbuj ponownie
+          </button>
+        </div>
+      } @else if (store.loading() && !store.loaded()) {
+        <p class="d-flex align-items-center gap-2" role="status">
+          <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+          Wczytywanie wypożyczeń…
+        </p>
+      }
+
+      @if (store.loaded()) {
+        <h2 class="h5">
+          Aktywne
+          <span class="badge rounded-pill text-bg-secondary">{{ store.active().length }}</span>
+        </h2>
+        @if (store.active().length) {
+          <ul class="list-unstyled loans-list mb-4">
+            @for (loan of store.active(); track loan.id) {
+              <li class="app-card loan-item" [class.is-overdue]="isOverdue(loan)">
+                <div class="loan-info">
+                  <a class="loan-title" [routerLink]="['/katalog', loan.bookKey]">{{
+                    loan.bookTitle
+                  }}</a>
+                  <span class="small text-secondary">
+                    {{ loan.borrower }} · od {{ formatDate(loan.loanedAt) }} · do
+                    {{ formatDate(loan.dueDate) }}
+                  </span>
+                  <span class="badge loan-deadline">{{ deadline(loan) }}</span>
+                </div>
+                <div class="loan-actions">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-primary"
+                    [disabled]="busyLoanId() === loan.id"
+                    (click)="markReturned(loan)"
+                  >
+                    Zwrócona
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-danger"
+                    [disabled]="busyLoanId() === loan.id"
+                    (click)="deleteLoan(loan)"
+                  >
+                    Usuń
+                  </button>
+                </div>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="text-secondary mb-4">Nikt nie ma teraz Twoich książek.</p>
+        }
+
+        <h2 class="h5">Historia</h2>
+        @if (store.returned().length) {
+          <ul class="list-unstyled loans-list mb-0">
+            @for (loan of store.returned(); track loan.id) {
+              <li class="app-card loan-item is-returned">
+                <div class="loan-info">
+                  <a class="loan-title" [routerLink]="['/katalog', loan.bookKey]">{{
+                    loan.bookTitle
+                  }}</a>
+                  <span class="small text-secondary">
+                    {{ loan.borrower }} · {{ formatDate(loan.loanedAt) }} –
+                    {{ formatDate(loan.returnedAt ?? loan.dueDate) }}
+                  </span>
+                </div>
+                <div class="loan-actions">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-secondary"
+                    [disabled]="busyLoanId() === loan.id"
+                    (click)="deleteLoan(loan)"
+                  >
+                    Usuń wpis
+                  </button>
+                </div>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="text-secondary mb-0">Brak zakończonych wypożyczeń.</p>
+        }
+      }
+    </div>
+  </div>
+</section>

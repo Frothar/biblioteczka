@@ -1,0 +1,21 @@
+@if (src(); as url) {
+  <img
+    class="cover-image"
+    [src]="url"
+    [alt]="'Okładka książki: ' + title()"
+    loading="lazy"
+    decoding="async"
+    [class.is-loaded]="!isLoading()"
+    (load)="onImageLoad()"
+    (error)="onImageError()"
+  />
+} @else {
+  <div
+    class="cover-placeholder"
+    role="img"
+    [attr.aria-label]="'Brak okładki: ' + title()"
+    [style.--cover-hue]="hue()"
+  >
+    <span class="cover-initials" aria-hidden="true">{{ initials() }}</span>
+  </div>
+}

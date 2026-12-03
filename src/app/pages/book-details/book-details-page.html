@@ -1,0 +1,163 @@
+<section class="container py-4">
+  <a class="d-inline-block mb-3" routerLink="/katalog" [queryParams]="memory.lastQueryParams()">
+    ← Wróć do wyników
+  </a>
+
+  @let current = state();
+  @if (current.status === 'loading' || current.status === 'idle') {
+    <div class="details-layout" aria-hidden="true">
+      <div class="skeleton skeleton-cover"></div>
+      <div>
+        <div class="skeleton skeleton-title mb-3"></div>
+        <div class="skeleton skeleton-line mb-2"></div>
+        <div class="skeleton skeleton-line mb-2"></div>
+        <div class="skeleton skeleton-line w-75"></div>
+      </div>
+    </div>
+    <p class="visually-hidden" role="status">Wczytywanie informacji o książce…</p>
+  } @else if (current.status === 'error') {
+    <app-load-error [message]="current.message" (retry)="retry()" />
+  } @else {
+    @let book = current.data;
+    <article class="details-layout">
+      <div class="details-cover">
+        <app-book-cover [coverId]="book.coverId" [title]="book.title" size="L" />
+      </div>
+
+      <div class="details-main">
+        <h1 class="display-6 mb-1">{{ book.title }}</h1>
+        <p class="lead text-secondary mb-2">{{ formatAuthors(book.authors) }}</p>
+        @if (book.firstPublishDate) {
+          <p class="small text-secondary">Pierwsze wydanie: {{ book.firstPublishDate }}</p>
+        }
+
+        <h2 class="h5 mt-4">Opis</h2>
+        @if (book.description) {
+          <p class="details-description">{{ book.description }}</p>
+        } @else {
+          <p class="text-secondary">Open Library nie ma jeszcze opisu tej książki.</p>
+        }
+
+        @if (book.subjects.length) {
+          <h2 class="h5 mt-4">Tematy</h2>
+          <ul class="list-unstyled d-flex flex-wrap gap-2">
+            @for (subject of book.subjects; track subject) {
+              <li class="badge rounded-pill text-bg-light border fw-normal">{{ subject }}</li>
+            }
+          </ul>
+        }
+
+        <p class="small mt-4 mb-0">
+          <a [href]="openLibraryUrl()" target="_blank" rel="noopener noreferrer">
+            Zobacz w Open Library ↗
+          </a>
+        </p>
+      </div>
+
+      <aside class="details-shelf app-card" aria-labelledby="shelf-panel-title">
+        <h2 id="shelf-panel-title" class="h5">Moja półka</h2>
+        @if (entry(); as saved) {
+          <fieldset class="mb-3">
+            <legend class="form-label small text-secondary mb-1">Status</legend>
+            <div class="btn-group-vertical w-100" role="group">
+              @for (status of statuses; track status) {
+                <input
+                  type="radio"
+                  class="btn-check"
+                  name="reading-status"
+                  [id]="'details-status-' + status"
+                  [checked]="saved.status === status"
+                  (change)="setStatus(status)"
+                />
+                <label
+                  class="btn btn-outline-primary text-start"
+                  [for]="'details-status-' + status"
+                >
+                  {{ labels[status] }}
+                </label>
+              }
+            </div>
+          </fieldset>
+
+          <p class="form-label small text-secondary mb-1">Ocena</p>
+          <app-rating-stars
+            class="d-block mb-3"
+            [rating]="saved.rating"
+            [label]="'Ocena książki ' + saved.title"
+            (ratingChange)="setRating($event)"
+          />
+
+          <label class="form-label small text-secondary mb-1" for="details-notes">Notatka</label>
+          <textarea
+            id="details-notes"
+            class="form-control mb-2"
+            rows="4"
+            maxlength="1000"
+            placeholder="Np. ulubiony cytat, komu polecić…"
+            [value]="notesDraft()"
+            (input)="onNotesInput($event)"
+          ></textarea>
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <button type="button" class="btn btn-sm btn-primary" (click)="saveNotes()">
+              Zapisz notatkę
+            </button>
+            @if (notesSaved()) {
+              <span class="small text-success" role="status">Zapisano</span>
+            }
+          </div>
+
+          @if (loan(); as active) {
+            <p class="small details-loan">
+              Pożyczona: <strong>{{ active.borrower }}</strong> (od
+              {{ formatDate(active.loanedAt) }}, {{ loanText() }}).
+              <a routerLink="/wypozyczenia">Wypożyczenia</a>
+            </p>
+          } @else {
+            <p class="small">
+              <a routerLink="/wypozyczenia" [queryParams]="{ ksiazka: saved.key }"
+                >Pożycz komuś →</a
+              >
+            </p>
+          }
+
+          @if (confirmingRemoval()) {
+            <div class="d-flex align-items-center gap-2">
+              <span class="small me-auto">Usunąć z półki?</span>
+              <button type="button" class="btn btn-sm btn-danger" (click)="remove()">Usuń</button>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-secondary"
+                (click)="confirmingRemoval.set(false)"
+              >
+                Anuluj
+              </button>
+            </div>
+          } @else {
+            <button
+              type="button"
+              class="btn btn-sm btn-link text-danger px-0"
+              (click)="confirmingRemoval.set(true)"
+            >
+              Usuń z półki
+            </button>
+          }
+        } @else {
+          <p class="small text-secondary">Tej książki nie ma jeszcze na Twojej półce.</p>
+          <div class="d-grid gap-2">
+            @for (status of statuses; track status) {
+              <button
+                type="button"
+                class="btn"
+                [class.btn-primary]="status === 'want-to-read'"
+                [class.btn-outline-primary]="status !== 'want-to-read'"
+                (click)="add(book, status)"
+              >
+                + {{ labels[status] }}
+              </button>
+            }
+          </div>
+        }
+      </aside>
+    </article>
+  }
+</section>

@@ -1,0 +1,16 @@
+<dl class="shelf-stats">
+  <div class="shelf-stat">
+    <dt>Wszystkie</dt>
+    <dd>{{ stats().total }}</dd>
+  </div>
+  @for (status of statuses; track status) {
+    <div class="shelf-stat" [class]="'shelf-stat-' + status">
+      <dt>{{ labels[status] }}</dt>
+      <dd>{{ stats().byStatus[status] }}</dd>
+    </div>
+  }
+  <div class="shelf-stat">
+    <dt>Średnia ocena</dt>
+    <dd>{{ stats().averageRating ?? '–' }}</dd>
+  </div>
+</dl>

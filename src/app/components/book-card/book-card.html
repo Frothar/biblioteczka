@@ -1,0 +1,31 @@
+<article class="book-card app-card h-100">
+  <a
+    class="book-card-cover"
+    [routerLink]="['/katalog', book().key]"
+    tabindex="-1"
+    aria-hidden="true"
+  >
+    <app-book-cover [coverId]="book().coverId" [title]="book().title" />
+  </a>
+  <div class="book-card-body">
+    <h2 class="book-card-title">
+      <a [routerLink]="['/katalog', book().key]">{{ book().title }}</a>
+    </h2>
+    <p class="book-card-meta">{{ authors() }}</p>
+    <p class="book-card-meta small">
+      @if (book().firstPublishYear; as year) {
+        {{ year }} ·
+      }
+      wydań: {{ book().editionCount }}
+    </p>
+    <div class="mt-auto pt-2">
+      @if (shelfStatus(); as status) {
+        <app-status-badge [status]="status" />
+      } @else {
+        <button type="button" class="btn btn-sm btn-primary w-100" (click)="requestAdd()">
+          + Na półkę
+        </button>
+      }
+    </div>
+  </div>
+</article>

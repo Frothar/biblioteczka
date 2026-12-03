@@ -1,0 +1,106 @@
+<section class="container py-4" aria-labelledby="shelf-title">
+  <header class="shelf-header">
+    <div>
+      <h1 id="shelf-title" class="display-6 mb-1">Moja półka</h1>
+      <p class="text-secondary mb-0">Twoje książki zapisane w tej przeglądarce.</p>
+    </div>
+    @if (shelf.count()) {
+      <app-shelf-stats-panel class="shelf-header-stats" [stats]="shelf.stats()" />
+    }
+  </header>
+
+  @if (shelf.saveFailed()) {
+    <p class="alert alert-warning" role="alert">
+      Przeglądarka nie pozwoliła zapisać zmian (np. tryb prywatny lub brak miejsca). Zmiany znikną
+      po zamknięciu karty.
+    </p>
+  }
+
+  @if (!shelf.count()) {
+    <div class="app-card shelf-empty">
+      <h2 class="h4">Półka jest pusta</h2>
+      <p>Znajdź książki w katalogu i dodaj je przyciskiem „+ Na półkę”.</p>
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-primary" routerLink="/katalog">Przejdź do katalogu</a>
+        <button type="button" class="btn btn-outline-primary" (click)="loadDemoBooks()">
+          Wczytaj przykładowe książki
+        </button>
+      </div>
+    </div>
+  } @else {
+    <div class="shelf-layout">
+      <aside class="shelf-filters app-card" aria-label="Filtry półki">
+        <div class="shelf-status-tabs" role="group" aria-label="Status czytania">
+          @for (option of statusOptions; track option) {
+            <button
+              type="button"
+              class="shelf-status-tab"
+              [class.active]="status() === option"
+              [attr.aria-pressed]="status() === option"
+              (click)="status.set(option)"
+            >
+              <span>{{ statusLabels[option] }}</span>
+              <span class="badge rounded-pill">{{ countFor(option) }}</span>
+            </button>
+          }
+        </div>
+
+        <div class="shelf-filter-fields">
+          <div>
+            <label class="form-label small text-secondary mb-1" for="shelf-text">Szukaj</label>
+            <input
+              id="shelf-text"
+              class="form-control"
+              type="search"
+              placeholder="Tytuł, autor, notatka"
+              [value]="text()"
+              (input)="onTextInput($event)"
+            />
+          </div>
+          <div>
+            <label class="form-label small text-secondary mb-1" for="shelf-sort">Sortuj</label>
+            <select id="shelf-sort" class="form-select" (change)="onSortChange($event)">
+              @for (option of sortOptions; track option) {
+                <option [value]="option" [selected]="sort() === option">
+                  {{ sortLabels[option] }}
+                </option>
+              }
+            </select>
+          </div>
+        </div>
+      </aside>
+
+      <div class="shelf-results">
+        <p class="small text-secondary mb-2" role="status">
+          Widoczne: {{ visibleEntries().length }} z {{ shelf.count() }}
+        </p>
+        @if (visibleEntries().length) {
+          <ul class="shelf-grid list-unstyled mb-0">
+            @for (entry of visibleEntries(); track entry.key) {
+              <li>
+                <app-shelf-item
+                  [entry]="entry"
+                  [loan]="loans.activeLoanFor(entry.key)"
+                  [today]="loans.today()"
+                  [confirmingRemoval]="pendingRemoval() === entry.key"
+                  (statusChange)="setStatus(entry.key, $event)"
+                  (ratingChange)="setRating(entry.key, $event)"
+                  (removeRequested)="pendingRemoval.set(entry.key)"
+                  (removeConfirmed)="confirmRemoval(entry.key)"
+                  (removeCancelled)="pendingRemoval.set(null)"
+                />
+              </li>
+            }
+          </ul>
+        } @else {
+          <div class="app-card p-4 text-center">
+            <p class="mb-2">Żadna książka nie pasuje do filtrów.</p>
+            <button type="button" class="btn btn-sm btn-outline-primary" (click)="clearFilters()">
+              Wyczyść filtry
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</section>

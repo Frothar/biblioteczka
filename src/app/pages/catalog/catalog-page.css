@@ -1,0 +1,31 @@
+.catalog-hero {
+  margin-bottom: 1.5rem;
+}
+
+.catalog-search {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 44rem;
+}
+
+.catalog-empty {
+  max-width: 44rem;
+  padding: 1.25rem;
+}
+
+.skeleton-cover {
+  aspect-ratio: 2 / 3;
+  border-radius: 0.375rem;
+}
+
+.skeleton-line {
+  height: 0.875rem;
+  border-radius: 0.25rem;
+}
+
+/* Phones: the search button goes under the field. */
+@media (max-width: 575.98px) {
+  .catalog-search {
+    flex-direction: column;
+  }
+}

@@ -1,0 +1,55 @@
+<section class="container py-4 about" aria-labelledby="about-title">
+  <h1 id="about-title" class="display-6 mb-3">O projekcie</h1>
+  <p class="lead">
+    Biblioteczka to aplikacja kliencka do ewidencjonowania własnych książek: wyszukujesz pozycje w
+    katalogu Open Library, odkładasz je na półkę ze statusem czytania, oceniasz, notujesz i
+    zapisujesz, komu je pożyczyłeś.
+  </p>
+
+  <div class="row g-3 my-2">
+    <div class="col-12 col-md-6 col-xl-3">
+      <div class="app-card p-3 h-100">
+        <h2 class="h6">Katalog</h2>
+        <p class="small mb-0">
+          REST API Open Library: <code>/search.json</code>, <code>/works/&#123;id&#125;.json</code>,
+          <code>/authors/&#123;id&#125;.json</code>.
+        </p>
+      </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl-3">
+      <div class="app-card p-3 h-100">
+        <h2 class="h6">Półka</h2>
+        <p class="small mb-0">
+          Dane zapisane w <code>localStorage</code>; działa bez internetu i przetrwa odświeżenie.
+        </p>
+      </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl-3">
+      <div class="app-card p-3 h-100">
+        <h2 class="h6">Wypożyczenia</h2>
+        <p class="small mb-0">
+          Zamockowane REST API <code>/api/loans</code> obsługiwane przez interceptor HTTP.
+        </p>
+      </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl-3">
+      <div class="app-card p-3 h-100">
+        <h2 class="h6">Technologie</h2>
+        <p class="small mb-0">Angular 22, TypeScript, RxJS, Bootstrap 5, Vitest.</p>
+      </div>
+    </div>
+  </div>
+
+  <p>
+    Pełna specyfikacja (wymagania funkcjonalne i pozafunkcjonalne, odbiorcy, korzyści, stos) jest w
+    <a [href]="repositoryUrl + '#readme'" target="_blank" rel="noopener noreferrer"
+      >README repozytorium</a
+    >.
+  </p>
+  <p class="small text-secondary">
+    Dane katalogowe pochodzą z
+    <a href="https://openlibrary.org/" target="_blank" rel="noopener noreferrer">Open Library</a>
+    (Internet Archive). Projekt zaliczeniowy z przedmiotu „Języki programowania JavaScript”.
+  </p>
+  <a class="btn btn-primary" routerLink="/katalog">Przejdź do katalogu</a>
+</section>
